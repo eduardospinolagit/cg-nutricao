@@ -174,7 +174,7 @@ section{position:relative}
 @media (max-width:959px){.serv-planta .planta{max-height:26vh}.serv-legenda{display:none}.serv-item{padding:34px 0}}
 
 /* Planta 3D */
-.p3d{display:none;position:relative;width:100%;aspect-ratio:1300/820;margin-bottom:6px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);--yaw:0deg;--tilt:0deg;--inv:1}
+.p3d{display:none;position:relative;width:100%;aspect-ratio:1300/820;margin-bottom:6px;contain:layout paint;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);--yaw:0deg;--tilt:0deg;--inv:1}
 .serv-planta.tem-3d .planta{display:none}
 .serv-planta.tem-3d .p3d{display:block}
 .p3d-cam{position:absolute;left:50%;top:50%;width:1200px;height:640px;margin:-320px 0 0 -600px;transform-style:preserve-3d;transform-origin:50% 50%}
@@ -193,7 +193,7 @@ section{position:relative}
 .p3d .rt{background:repeating-linear-gradient(90deg,var(--violeta) 0 4px,transparent 4px 14px);opacity:.65;transform:translateZ(7px);border-radius:2px}
 .p3d .rt.v{background:repeating-linear-gradient(180deg,var(--violeta) 0 4px,transparent 4px 14px)}
 /* Vapor das panelas: só a opacidade anima (mover peças 3D força o navegador a reordenar a cena) */
-.p3d .vapor{left:0;top:0;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,rgba(200,195,228,.75) 52%,rgba(200,195,228,0) 72%);transform:translate3d(var(--x),var(--y),var(--z)) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--tilt) * -1)) translate(-50%,-50%) scale(var(--s));opacity:0;animation:vapor 2.4s ease-in-out infinite;animation-play-state:paused}
+.p3d .vapor{left:0;top:0;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,rgba(200,195,228,.75) 52%,rgba(200,195,228,0) 72%);opacity:0;animation:vapor 2.4s ease-in-out infinite;animation-play-state:paused}
 .p3d.visivel .vapor{animation-play-state:running}
 @keyframes vapor{0%,100%{opacity:0}40%{opacity:1}}
 /* Funcionário andando: recebimento -> estoque e volta */
@@ -214,7 +214,7 @@ section{position:relative}
 @keyframes andarv{to{background-position:0 28px,0 0}}
 .p3d .parada3d{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--papel);border:4px solid var(--manteiga);box-sizing:border-box;transform-origin:50% 50%;transform:translateZ(var(--sz,9px));transition:transform .4s ease,background-color .4s ease}
 .p3d .parada3d.ativo{background:var(--manteiga);transform:translateZ(var(--sz,9px)) scale(1.4)}
-.p3d .rot{left:0;top:0;transform:translate3d(var(--x),var(--y),var(--z)) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--tilt) * -1)) translate(-50%,-100%);font:600 calc(12.5px * var(--inv))/1 var(--sans);color:var(--lavanda-texto);background:rgba(255,255,255,.92);padding:calc(6px * var(--inv)) calc(10px * var(--inv));border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(58,30,120,.12);opacity:0;transition:opacity .5s ease,background-color .3s ease,color .3s ease}
+.p3d .rot{left:0;top:0;font:600 calc(12.5px * var(--inv))/1 var(--sans);color:var(--lavanda-texto);background:rgba(255,255,255,.92);padding:calc(6px * var(--inv)) calc(10px * var(--inv));border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(58,30,120,.12);opacity:0;transition:opacity .5s ease,background-color .3s ease,color .3s ease}
 .p3d.pronta .rot{opacity:1}
 .p3d .rot.ativo{background:var(--manteiga);color:var(--noite)}
 @media (max-width:959px){.p3d{aspect-ratio:auto;height:30vh}.p3d.pronta .rot{opacity:0}.p3d.pronta .rot.ativo{opacity:1}}
@@ -987,6 +987,17 @@ section{position:relative}
       d.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px' + (tf ? ';transform:'+tf : '');
       (destino || cam).appendChild(d); return d;
     }
+    // Placas: elementos que sempre encaram a câmera (rótulos, cabeças, vapor, lateral de cilindros).
+    // A orientação é escrita direto em cada um, em vez de variáveis CSS herdadas por toda a cena.
+    var placas = [];
+    function placa(e, antes, depois, modo){ placas.push({e:e, a:antes, d:depois, m:modo}); }
+    var ultYaw = null, ultTilt = null;
+    function orientarPlacas(yaw, tilt){
+      if (yaw === ultYaw && tilt === ultTilt) return;
+      ultYaw = yaw; ultTilt = tilt;
+      var rz = ' rotateZ(' + (-yaw).toFixed(2) + 'deg)', rc = ' rotateX(' + (-tilt).toFixed(2) + 'deg)', rv = ' rotateX(90deg)';
+      for (var i = 0; i < placas.length; i++){ var p = placas[i]; p.e.style.transform = p.a + rz + (p.m === 'cam' ? rc : rv) + p.d; }
+    }
     function face(x, y, w, h, tf, bg, extra){ var d = el('f', x, y, w, h, tf); d.style.background = bg; if (extra) d.style.cssText += ';' + extra; return d; }
     function topo(x, y, w, d, z, bg, extra){ return face(x, y, w, d, 'translateZ('+z+'px)', bg, extra); }
     function frente(x, y, w, z, h, bg, extra){ return face(x, y + .6, w, h, 'translateZ('+z+'px) rotateX(90deg)', bg, extra); }
@@ -1001,15 +1012,17 @@ section{position:relative}
     }
     // Caixa completa, para paredes e base
     function bloco(x, y, w, d, z, h, t){
+      // só topo, frente (+y) e lateral esquerda (-x): as outras faces nunca ficam de frente para a câmera
       el(t+' ft', x, y, w, d, 'translateZ('+(z+h)+'px)');
-      el(t+' fy', x, y, w, h, 'translateZ('+z+'px) rotateX(90deg)');
       el(t+' fy', x, y+d, w, h, 'translateZ('+z+'px) rotateX(90deg)');
       el(t+' fx', x, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)');
-      el(t+' fx', x+w, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)');
     }
     function cil(cx, cy, r, z, h, m, recheio){
       m = M[m] || m;
-      for (var s = 0; s < h; s += 2) disco(cx, cy, r, z + s, m[2]);
+      disco(cx, cy, r, z, m[2]);
+      var lado = el('f', 0, 0, r * 2, h);
+      lado.style.background = 'linear-gradient(90deg,' + m[1] + ',' + m[2] + ')';
+      placa(lado, 'translate3d(' + cx + 'px,' + cy + 'px,' + z + 'px)', ' translateX(' + (-r) + 'px)', 'vert');
       disco(cx, cy, r, z + h, m[0]);
       if (recheio) disco(cx, cy, r * .78, z + h + .4, M[recheio] ? M[recheio][1] : recheio);
     }
@@ -1019,26 +1032,41 @@ section{position:relative}
       if (prateleira) bx(x + 2, y + 2, w - 4, d - 4, 6, 1.2, m);
     }
     function estante(x, y, w, d, h, n, cores){
-      var deitada = w >= d, vao = (h - 3) / (n - 1);
-      [[x,y],[x+w-2,y],[x,y+d-2],[x+w-2,y+d-2]].forEach(function(p){ bx(p[0], p[1], 2, 2, 0, h, 'inox', true); });
+      var deitada = w >= d, vao = (h - 3) / (n - 1), L = deitada ? w : d;
+      [[x,y],[x,y+d-2],[x+w-2,y+d-2]].forEach(function(p){ bx(p[0], p[1], 2, 2, 0, h, 'inox', true); });
       for (var i = 0; i < n; i++){
-        var z = 1.5 + i * vao, alt = i < n - 1 ? vao * .62 : 7, L = deitada ? w : d, pos = 3;
+        var z = 1.5 + i * vao, alt = i < n - 1 ? vao * .62 : 7, pos = 3, fim = 0, gt = [], gf = [];
         bx(x, y, w, d, z, 1.2, 'inox');
         while (pos < L - 8){
           var tam = 9 + Math.floor(rnd() * 9);
           if (pos + tam > L - 2) break;
           if (rnd() > .18){
-            var c = cores[Math.floor(rnd() * cores.length)], ih = alt * (.7 + rnd() * .3);
-            if (deitada) bx(x + pos, y + 2, tam - 1.5, d - 4, z + 1.2, ih, c);
-            else bx(x + 2, y + pos, w - 4, tam - 1.5, z + 1.2, ih, c);
+            var c = M[cores[Math.floor(rnd() * cores.length)]], b2 = pos + tam - 1.5;
+            gt.push('transparent ' + fim + 'px ' + pos + 'px', c[0] + ' ' + pos + 'px ' + b2 + 'px');
+            gf.push('transparent ' + fim + 'px ' + pos + 'px', c[deitada ? 1 : 2] + ' ' + pos + 'px ' + b2 + 'px');
+            fim = b2;
           }
           pos += tam;
+        }
+        if (!gt.length) continue;
+        gt.push('transparent ' + fim + 'px'); gf.push('transparent ' + fim + 'px');
+        var ang = deitada ? '90deg' : '180deg';
+        if (deitada){
+          topo(x, y + 2, w, d - 4, z + 1.2 + alt, 'linear-gradient(' + ang + ',' + gt.join(',') + ')');
+          face(x, y + d - 2, w, alt, 'translateZ(' + (z + 1.2) + 'px) rotateX(90deg)', 'linear-gradient(' + ang + ',' + gf.join(',') + ')');
+        } else {
+          topo(x + 2, y, w - 4, d, z + 1.2 + alt, 'linear-gradient(' + ang + ',' + gt.join(',') + ')');
+          face(x + 2, y, alt, d, 'translateZ(' + (z + 1.2) + 'px) rotateY(-90deg)', 'linear-gradient(' + ang + ',' + gf.join(',') + ')');
         }
       }
     }
     function caixote(x, y, w, d, z, cor){
-      bx(x, y, w, d, z, 9, [M[cor][0], '#8C7DC4', '#6A58A8']);
-      for (var i = 0; i < 5; i++) disco(x + 6 + rnd() * (w - 12), y + 6 + rnd() * (d - 12), 3.5 + rnd() * 2, z + 9.4, M[cor][2]);
+      var g = [];
+      for (var i = 0; i < 5; i++){
+        var r = 3.5 + rnd() * 2;
+        g.push('radial-gradient(circle at ' + (6 + rnd() * (w - 12)).toFixed(1) + 'px ' + (6 + rnd() * (d - 12)).toFixed(1) + 'px,' + M[cor][2] + ' 0 ' + r.toFixed(1) + 'px,transparent ' + (r + .5).toFixed(1) + 'px)');
+      }
+      bx(x, y, w, d, z, 9, [M[cor][0], '#8C7DC4', '#6A58A8'], false, 'background:' + g.join(',') + ',' + M[cor][0]);
     }
     function cuba(x, y, w, d, z, cor){ topo(x, y, w, d, z, M[cor][1], 'border-radius:2px;box-shadow:inset 0 0 0 1.5px #C5C3D9,inset 0 2px 3px rgba(30,15,69,.25)'); }
     function torneira(x, y, z){ bx(x, y, 3, 3, z, 12, 'inox'); bx(x, y, 3, 11, z + 9, 2.5, 'inox'); }
@@ -1062,9 +1090,7 @@ section{position:relative}
       l.style.width = l.style.height = '';
       l.textContent = r[1];
       l.setAttribute('data-room', r[0]);
-      l.style.setProperty('--x', (r[2] + r[4]/2) + 'px');
-      l.style.setProperty('--y', (r[3] + r[5]/2) + 'px');
-      l.style.setProperty('--z', '62px');
+      placa(l, 'translate3d(' + (r[2] + r[4]/2) + 'px,' + (r[3] + r[5]/2) + 'px,62px)', ' translate(-50%,-100%)', 'cam');
     });
 
     // Paredes: linhas de centro com vãos de porta
@@ -1132,9 +1158,8 @@ section{position:relative}
     cil(503, 382, 7, 0, 16, 'lav');
 
     // Cocção: fogão de seis bocas com panelas, chapa, coifa, caldeirão, bancada e forno combinado
-    bx(562, 66, 196, 80, 0, 22, 'inox');
+    bx(562, 66, 196, 80, 0, 22, 'inox', false, 'background:' + [38,88,138].map(function(cx){ return 'radial-gradient(circle at ' + cx + 'px 40px,#2A1C57 0 9px,#4B4370 9px 16px,transparent 16.5px)'; }).join(',') + ',#F1F1F7');
     [582,612,642,672,702,732].forEach(function(x){ frente(x, 146, 6, 14, 6, '#4B2E8F', 'border-radius:50%'); });
-    [[600,106],[650,106],[700,106]].forEach(function(b){ disco(b[0], b[1], 16, 22.5, '#4B4370'); disco(b[0], b[1], 9, 22.9, '#2A1C57'); });
     cil(600, 106, 14, 23, 16, 'inox', 'manteiga');
     cil(700, 106, 13, 23, 12, 'inox', 'laranja');
     bx(726, 84, 26, 44, 22, 1, 'noite');
@@ -1162,12 +1187,10 @@ section{position:relative}
         bx(cx, y - 13, 12, 10, 0, 9, 'lav'); bx(cx, y - 13, 12, 2, 9, 10, 'violeta');
         bx(cx, y + 41, 12, 10, 0, 9, 'lav'); bx(cx, y + 49, 12, 2, 9, 10, 'violeta');
       });
-      mesa(x, y, 60, 38, 15, 'branco', 'lav');
+      bx(x, y, 60, 38, 12, 3, 'branco');
+      bx(x + 27, y + 16, 6, 6, 0, 12, 'lav', true);
       [[x + 7, y + 4],[x + 33, y + 21]].forEach(function(p){
-        bx(p[0], p[1], 20, 13, 15, .8, 'manteiga');
-        disco(p[0] + 7, p[1] + 6.5, 4.5, 16.2, '#fff', 'box-shadow:inset 0 0 0 1px #DAD6EC');
-        disco(p[0] + 7, p[1] + 6.5, 2.4, 16.5, M.verde[1]);
-        cil(p[0] + 16, p[1] + 4, 2, 15.8, 4, 'lav');
+        topo(p[0], p[1], 20, 13, 15.6, 'radial-gradient(circle at 7px 6.5px,#86B96A 0 2.4px,#fff 2.7px 4.5px,#DAD6EC 4.5px 5px,transparent 5.2px),radial-gradient(circle at 16px 4px,#B9B4DA 0 2px,transparent 2.3px),#F2CF5B', 'border-radius:1.5px');
       });
     });
 
@@ -1258,8 +1281,7 @@ section{position:relative}
     [[600,106,39],[700,106,35],[592,200,26]].forEach(function(v){
       for (var i = 0; i < 3; i++){
         var p = el('vapor', 0, 0, 16, 16);
-        p.style.setProperty('--x', (v[0] + (i - 1) * 2) + 'px'); p.style.setProperty('--y', v[1] + 'px');
-        p.style.setProperty('--z', (v[2] + 4 + i * 9) + 'px'); p.style.setProperty('--s', 1 + i * .35);
+        placa(p, 'translate3d(' + (v[0] + (i - 1) * 2) + 'px,' + v[1] + 'px,' + (v[2] + 4 + i * 9) + 'px)', ' translate(-50%,-50%) scale(' + (1 + i * .35) + ')', 'cam');
         p.style.animationDelay = (i * .8) + 's';
       }
     });
@@ -1284,23 +1306,28 @@ section{position:relative}
         if (vert){ bx(x - 4, Math.min(y, py) - 1, 8, 8, assento - 2.5, 3, calca); bx(x - 4, py - 1.5, 8, 3, 0, assento - 2.5, calca); }
         else { bx(Math.min(x, px) - 1, y - 4, 8, 8, assento - 2.5, 3, calca); bx(px - 1.5, y - 4, 3, 8, 0, assento - 2.5, calca); }
       } else if (vert){
-        bx(x - 3.8, y - 1.7, 3.2, 3.4, 0, 14, calca); bx(x + .6, y - 1.7, 3.2, 3.4, 0, 14, calca);
+        bx(x - 3.8, y - 1.7, 3.2, 3.4, 0, 14, calca, true); bx(x + .6, y - 1.7, 3.2, 3.4, 0, 14, calca, true);
       } else {
-        bx(x - 1.7, y - 3.8, 3.4, 3.2, 0, 14, calca); bx(x - 1.7, y + .6, 3.4, 3.2, 0, 14, calca);
+        bx(x - 1.7, y - 3.8, 3.4, 3.2, 0, 14, calca, true); bx(x - 1.7, y + .6, 3.4, 3.2, 0, 14, calca, true);
       }
       bx(x - tw/2, y - td/2, tw, td, zt, 13, roupa);
-      if (vert){ bx(x - tw/2 - 2.4, y - 1.5, 2.4, 3, zt + 1, 11.5, roupa); bx(x + tw/2, y - 1.5, 2.4, 3, zt + 1, 11.5, roupa); }
-      else { bx(x - 1.5, y - td/2 - 2.4, 3, 2.4, zt + 1, 11.5, roupa); bx(x - 1.5, y + td/2, 3, 2.4, zt + 1, 11.5, roupa); }
+      if (vert){ bx(x - tw/2 - 2.4, y - 1.5, 2.4, 3, zt + 1, 11.5, roupa, true); bx(x + tw/2, y - 1.5, 2.4, 3, zt + 1, 11.5, roupa, true); }
+      else { bx(x - 1.5, y - td/2 - 2.4, 3, 2.4, zt + 1, 11.5, roupa, true); bx(x - 1.5, y + td/2, 3, 2.4, zt + 1, 11.5, roupa, true); }
       if (o.avental){
         if (dir === 's') frente(x - 3.5, y + td/2, 7, zt - 4, 15, o.avental);
         if (dir === 'w') face(x - tw/2 - .6, y - 3.5, 15, 7, 'translateZ(' + (zt - 4) + 'px) rotateY(-90deg)', o.avental);
       }
       var cz = zt + 13 + 4.6;
-      for (var dz = -4; dz <= 4; dz++){
-        var cor = dz >= 1 ? (o.touca ? '#FFFFFF' : cabelo) : pele;
-        disco(x, y, Math.sqrt(4.5 * 4.5 - dz * dz), cz + dz, cor);
+      var topoCab = o.touca ? '#FFFFFF' : cabelo;
+      if (completo){
+        // quem gira (o funcionário andando) precisa de cabeça redonda de todos os lados
+        for (var dz = -4; dz <= 4; dz += 2) disco(x, y, Math.sqrt(4.6 * 4.6 - dz * dz), cz + dz, dz >= 1 ? topoCab : pele);
+      } else {
+        var pct = dir === 'n' ? 72 : 44;
+        var cab = el('f', 0, 0, 9.4, 9.4);
+        cab.style.cssText += ';border-radius:50%;background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.35),transparent 42%),linear-gradient(180deg,' + topoCab + ' 0 ' + pct + '%,' + pele + ' ' + pct + '%)' + (o.touca ? ';box-shadow:inset 0 0 0 .6px #E3E0F0' : '');
+        placa(cab, 'translate3d(' + x + 'px,' + y + 'px,' + cz + 'px)', ' translate(-50%,-50%)', 'cam');
       }
-      if (o.touca) disco(x, y, 4.9, cz + 1.5, '#FFFFFF');
       if (o.chef){ cil(x, y, 3.6, cz + 3.5, 6, 'branco'); disco(x, y, 4.8, cz + 9.6, '#FFFFFF'); }
       if (o.prancheta) bx(x + fr[0] * 5 - (vert ? 3 : .5), y + fr[1] * 5 - (vert ? .5 : 3), vert ? 6 : 1, vert ? 1 : 6, zt + 3, 8, 'manteiga');
       if (o.bandeja){ bx(x + fr[0] * 7 - 5, y + fr[1] * 7 - 4, 10, 8, zt + 5, .8, 'manteiga'); disco(x + fr[0] * 7, y + fr[1] * 7, 2.6, zt + 6, '#fff'); }
@@ -1385,21 +1412,21 @@ section{position:relative}
       if (reduz) return -16;
       var r = sec.getBoundingClientRect(), h = window.innerHeight;
       var p = Math.min(1, Math.max(0, (h - r.top) / (r.height + h)));
-      return -24 + p * 16;
+      return -26 + p * 14;
     }
     function ajustar(){
       var W = caixa3d.clientWidth, Hh = caixa3d.clientHeight;
       esc = Math.min(W / 1290, Hh / 760) * (W < 600 ? .93 : 1);
       caixa3d.style.perspective = Math.round(W * 4.5) + 'px';
+      // tamanho dos rótulos fixo (calibrado para o zoom típico), para não refazer layout a cada quadro
+      caixa3d.style.setProperty('--inv', (1 / (esc * (W < 600 ? 1.8 : 1.35))).toFixed(3));
       desenhar();
     }
     function desenhar(){
       var k = t < 1 ? 1 - Math.pow(1 - t, 3) : 1;
       var zoom = 1 + (cur.z - 1) * k, fx = 600 + (cur.fx - 600) * k, fy = 320 + (cur.fy - 320) * k;
       var yaw = giro() * k, tilt = (TILT + (zoom - 1) * 6) * k, s = esc * zoom;
-      caixa3d.style.setProperty('--yaw', yaw.toFixed(2) + 'deg');
-      caixa3d.style.setProperty('--tilt', tilt.toFixed(2) + 'deg');
-      caixa3d.style.setProperty('--inv', (1 / s).toFixed(3));
+      orientarPlacas(+yaw.toFixed(2), +tilt.toFixed(2));
       cam.style.transform = 'scale(' + s.toFixed(4) + ') rotateX(' + tilt.toFixed(2) + 'deg) rotateZ(' + yaw.toFixed(2) + 'deg) translate3d(' + (600 - fx).toFixed(1) + 'px,' + (320 - fy).toFixed(1) + 'px,0) scale3d(1,1,' + Math.max(k, .01).toFixed(3) + ')';
     }
     var rodando = false;
