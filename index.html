@@ -192,6 +192,20 @@ section{position:relative}
 .p3d .fl.v.r{animation-direction:reverse}
 .p3d .rt{background:repeating-linear-gradient(90deg,var(--violeta) 0 4px,transparent 4px 14px);opacity:.65;transform:translateZ(7px);border-radius:2px}
 .p3d .rt.v{background:repeating-linear-gradient(180deg,var(--violeta) 0 4px,transparent 4px 14px)}
+/* Funcionário andando: recebimento -> estoque e volta */
+.p3d .andante{left:0;top:0;width:0;height:0;transform:translate3d(90px,500px,0);animation:andante 16s linear infinite;animation-play-state:paused}
+.p3d.visivel .andante{animation-play-state:running}
+@keyframes andante{
+  0%{transform:translate3d(20px,500px,0) rotateZ(0deg)}
+  28%{transform:translate3d(140px,500px,0) rotateZ(0deg)}
+  32%{transform:translate3d(140px,500px,0) rotateZ(-90deg)}
+  58%{transform:translate3d(140px,325px,0) rotateZ(-90deg)}
+  62%{transform:translate3d(140px,325px,0) rotateZ(90deg)}
+  86%{transform:translate3d(140px,500px,0) rotateZ(90deg)}
+  90%{transform:translate3d(140px,500px,0) rotateZ(180deg)}
+  98%{transform:translate3d(20px,500px,0) rotateZ(180deg)}
+  100%{transform:translate3d(20px,500px,0) rotateZ(360deg)}
+}
 @keyframes andar{to{background-position:28px 0,0 0}}
 @keyframes andarv{to{background-position:0 28px,0 0}}
 .p3d .parada3d{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--papel);border:4px solid var(--manteiga);box-sizing:border-box;transform-origin:50% 50%;transform:translateZ(var(--sz,9px));transition:transform .4s ease,background-color .4s ease}
@@ -961,13 +975,13 @@ section{position:relative}
       verde:['#A8D08D','#86B96A','#6EA052'], laranja:['#F7B56E','#E8964A','#D2803A'], vermelho:['#EE8A84','#D9645D','#C04F49'],
       creme:['#FFF4D6','#F1E2B8','#E2D09F'], papelao:['#E6CB9F','#D0AF7B','#BD9B66'], feijao:['#9A6A4A','#83583B','#6E4930']
     };
-    var semente = 11;
+    var semente = 11, destino = null, completo = false;
     function rnd(){ semente = semente * 16807 % 2147483647; return semente / 2147483647; }
     function el(cls, x, y, w, h, tf){
       var d = document.createElement('div');
       d.className = cls;
       d.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px' + (tf ? ';transform:'+tf : '');
-      cam.appendChild(d); return d;
+      (destino || cam).appendChild(d); return d;
     }
     function face(x, y, w, h, tf, bg, extra){ var d = el('f', x, y, w, h, tf); d.style.background = bg; if (extra) d.style.cssText += ';' + extra; return d; }
     function topo(x, y, w, d, z, bg, extra){ return face(x, y, w, d, 'translateZ('+z+'px)', bg, extra); }
@@ -979,6 +993,7 @@ section{position:relative}
       if (!semTopo) topo(x, y, w, d, z + h, m[0], extra);
       face(x, y + d, w, h, 'translateZ('+z+'px) rotateX(90deg)', m[1]);
       face(x, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)', m[2]);
+      if (completo){ face(x, y, w, h, 'translateZ('+z+'px) rotateX(90deg)', m[1]); face(x + w, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)', m[2]); }
     }
     // Caixa completa, para paredes e base
     function bloco(x, y, w, d, z, h, t){
@@ -1184,6 +1199,77 @@ section{position:relative}
     [10, 20].forEach(function(z){ frente(398, 436, 22, z, 1, '#8C7DC4'); });
     cil(500, 420, 6, 0, 9, 'papelao'); disco(500, 420, 9, 12, M.verde[1]); disco(502, 418, 6, 15, M.verde[0]);
 
+    // Pessoas: equipe de uniforme branco e touca, chef, nutricionista e clientes no refeitório
+    var PELE = ['#F1C7A5','#D9A07A','#B27650','#8A5538'], CABELO = ['#3B2A20','#1E1A1A','#7A4E2D','#C99A5B'];
+    var ESC_P = 1.25;
+    function pessoa(gx, gy, o){
+      // Cada pessoa é um grupo próprio, montado em escala 1 e ampliado
+      var grupo = el('grupo', 0, 0, 0, 0, 'translate3d(' + gx + 'px,' + gy + 'px,0) scale3d(' + ESC_P + ',' + ESC_P + ',' + ESC_P + ')');
+      var antes = destino; destino = grupo;
+      var x = 0, y = 0, assento = 9.5 / ESC_P;
+      var dir = o.dir || 's', vert = dir === 'n' || dir === 's';
+      var tw = vert ? 9 : 5, td = vert ? 5 : 9, zt = o.sentada ? assento + .5 : 14;
+      var roupa = o.roupa || 'branco', calca = o.calca || 'lav';
+      var pele = PELE[o.pele || 0], cabelo = CABELO[o.cabelo || 0];
+      var fr = {n:[0,-1], s:[0,1], e:[1,0], w:[-1,0]}[dir];
+      if (!o.sentada) disco(x, y, 6.5, .3, 'rgba(30,15,69,.14)');
+      if (o.sentada){
+        // coxas para a frente e canelas até o chão
+        var px = x + fr[0] * 7, py = y + fr[1] * 7;
+        if (vert){ bx(x - 4, Math.min(y, py) - 1, 8, 8, assento - 2.5, 3, calca); bx(x - 4, py - 1.5, 8, 3, 0, assento - 2.5, calca); }
+        else { bx(Math.min(x, px) - 1, y - 4, 8, 8, assento - 2.5, 3, calca); bx(px - 1.5, y - 4, 3, 8, 0, assento - 2.5, calca); }
+      } else if (vert){
+        bx(x - 3.8, y - 1.7, 3.2, 3.4, 0, 14, calca); bx(x + .6, y - 1.7, 3.2, 3.4, 0, 14, calca);
+      } else {
+        bx(x - 1.7, y - 3.8, 3.4, 3.2, 0, 14, calca); bx(x - 1.7, y + .6, 3.4, 3.2, 0, 14, calca);
+      }
+      bx(x - tw/2, y - td/2, tw, td, zt, 13, roupa);
+      if (vert){ bx(x - tw/2 - 2.4, y - 1.5, 2.4, 3, zt + 1, 11.5, roupa); bx(x + tw/2, y - 1.5, 2.4, 3, zt + 1, 11.5, roupa); }
+      else { bx(x - 1.5, y - td/2 - 2.4, 3, 2.4, zt + 1, 11.5, roupa); bx(x - 1.5, y + td/2, 3, 2.4, zt + 1, 11.5, roupa); }
+      if (o.avental){
+        if (dir === 's') frente(x - 3.5, y + td/2, 7, zt - 4, 15, o.avental);
+        if (dir === 'w') face(x - tw/2 - .6, y - 3.5, 15, 7, 'translateZ(' + (zt - 4) + 'px) rotateY(-90deg)', o.avental);
+      }
+      var cz = zt + 13 + 4.6;
+      for (var dz = -4; dz <= 4; dz++){
+        var cor = dz >= 1 ? (o.touca ? '#FFFFFF' : cabelo) : pele;
+        disco(x, y, Math.sqrt(4.5 * 4.5 - dz * dz), cz + dz, cor);
+      }
+      if (o.touca) disco(x, y, 4.9, cz + 1.5, '#FFFFFF');
+      if (o.chef){ cil(x, y, 3.6, cz + 3.5, 6, 'branco'); disco(x, y, 4.8, cz + 9.6, '#FFFFFF'); }
+      if (o.prancheta) bx(x + fr[0] * 5 - (vert ? 3 : .5), y + fr[1] * 5 - (vert ? .5 : 3), vert ? 6 : 1, vert ? 1 : 6, zt + 3, 8, 'manteiga');
+      if (o.bandeja){ bx(x + fr[0] * 7 - 5, y + fr[1] * 7 - 4, 10, 8, zt + 5, .8, 'manteiga'); disco(x + fr[0] * 7, y + fr[1] * 7, 2.6, zt + 6, '#fff'); }
+      destino = antes;
+    }
+    var EQUIPE = {roupa:'branco', calca:'lav', touca:true, avental:'#4B2E8F'};
+    function eq(o){ var r = {}; for (var k in EQUIPE) r[k] = EQUIPE[k]; for (k in o) r[k] = o[k]; return r; }
+    pessoa(183, 588, eq({dir:'n', prancheta:true, pele:1}));
+    pessoa(108, 340, eq({dir:'w', pele:0}));
+    pessoa(330, 120, eq({dir:'n', pele:2}));
+    pessoa(400, 242, eq({dir:'n', pele:0}));
+    pessoa(300, 320, eq({dir:'s', pele:3}));
+    pessoa(640, 156, eq({dir:'n', chef:true, touca:false, pele:1}));
+    pessoa(610, 318, eq({dir:'s', pele:0}));
+    pessoa(813, 300, eq({dir:'e', pele:2}));
+    pessoa(600, 590, eq({dir:'n', pele:3}));
+    pessoa(886, 360, {dir:'w', roupa:'verde', calca:'noite', pele:0, cabelo:2, bandeja:true});
+    pessoa(886, 392, {dir:'w', roupa:'laranja', calca:'violeta', pele:2, cabelo:1});
+    pessoa(450, 575, {dir:'n', sentada:true, roupa:'branco', calca:'noite', pele:0, cabelo:3});
+    pessoa(300, 515, {dir:'s', roupa:'vermelho', calca:'noite', pele:1, cabelo:0});
+    [[992,72,'s','manteiga',0,1],[1050,126,'n','verde',2,0],[1086,216,'n','laranja',1,3],[1114,216,'n','lav',3,1],
+     [992,282,'s','vermelho',0,2],[1020,282,'s','violeta',2,1],[1086,426,'n','verde',0,0]].forEach(function(c){
+      pessoa(c[0], c[1], {dir:c[2], sentada:true, roupa:c[3], calca:'noite', pele:c[4], cabelo:c[5]});
+    });
+    // Funcionário levando um caixote do recebimento ao estoque (anda pelo caminho do alimento)
+    var andante = document.createElement('div');
+    andante.className = 'andante';
+    cam.appendChild(andante);
+    destino = andante; completo = true;
+    pessoa(0, 0, eq({dir:'e', pele:1}));
+    bx(5.5, -7.5, 11, 15, 21, 10, [M.verde[0], '#8C7DC4', '#6A58A8']);
+    disco(10, -2.5, 3.2, 31.4, M.verde[2]); disco(12.5, 3, 3, 31.4, M.vermelho[1]);
+    destino = null; completo = false;
+
     // Caminho do alimento no piso
     var L = 11;
     [[0,500,140,'h'],[140,290,500,'v'],[140,290,660,'h'],[660,230,290,'v'],[660,230,1050,'h']].forEach(function(f){
@@ -1283,6 +1369,7 @@ section{position:relative}
         if (es[0].isIntersecting){ io3.disconnect(); setTimeout(levantar, 250); }
       }, {threshold:.35});
       io3.observe(caixa3d);
+      new IntersectionObserver(function(es){ caixa3d.classList.toggle('visivel', es[0].isIntersecting); }).observe(caixa3d);
     }
   })();
 
