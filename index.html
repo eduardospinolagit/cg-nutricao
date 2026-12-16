@@ -174,19 +174,19 @@ section{position:relative}
 @media (max-width:959px){.serv-planta .planta{max-height:26vh}.serv-legenda{display:none}.serv-item{padding:34px 0}}
 
 /* Planta 3D */
-.p3d{display:none;position:relative;width:100%;aspect-ratio:1300/820;margin-bottom:6px;--yaw:0deg;--tilt:0deg;--inv:1}
+.p3d{display:none;position:relative;width:100%;aspect-ratio:1300/820;margin-bottom:6px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);--yaw:0deg;--tilt:0deg;--inv:1}
 .serv-planta.tem-3d .planta{display:none}
 .serv-planta.tem-3d .p3d{display:block}
 .p3d-cam{position:absolute;left:50%;top:50%;width:1200px;height:640px;margin:-320px 0 0 -600px;transform-style:preserve-3d;transform-origin:50% 50%}
 .p3d-cam *{position:absolute;transform-style:preserve-3d;transform-origin:0 0}
 .p3d .sombra{left:30px;top:30px;width:1140px;height:580px;border-radius:24px;box-shadow:0 40px 80px rgba(58,30,120,.28);transform:translateZ(-19px)}
 .p3d .b.ft{background:#E3E0F0}.p3d .b.fx{background:var(--violeta)}.p3d .b.fy{background:var(--violeta-2)}
-.p3d .piso{background:#F6F5FB;box-shadow:inset 0 0 0 1px #E3E0F0;transition:background-color .5s ease}
-.p3d .piso.ativo{background:var(--manteiga-clara)}
+.p3d .piso{background-color:#F6F5FB;box-shadow:inset 0 0 0 1px #E3E0F0;transition:background-color .5s ease}
+.p3d .piso.cozinha{background-image:linear-gradient(rgba(58,30,120,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(58,30,120,.06) 1px,transparent 1px);background-size:16px 16px}
+.p3d .piso.fria{background-color:#EEF1FA;background-image:linear-gradient(rgba(58,30,120,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(58,30,120,.07) 1px,transparent 1px);background-size:16px 16px}
+.p3d .piso.salao{background-image:linear-gradient(rgba(58,30,120,.05) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(58,30,120,.05) 1.5px,transparent 1.5px);background-size:40px 40px}
+.p3d .piso.ativo{background-color:var(--manteiga-clara)}
 .p3d .w.ft{background:var(--violeta)}.p3d .w.fx{background:#6A58A8}.p3d .w.fy{background:#8C7DC4}
-.p3d .e.ft{background:#fff;box-shadow:inset 0 0 0 1.5px #D6D2EA}.p3d .e.fx{background:#D9D5EC}.p3d .e.fy{background:#E7E4F4}
-.p3d .disco{border-radius:50%;background:#C9C5E2}
-.p3d .det{background:#E3E0F0;border-radius:2px}
 .p3d .fl{background:repeating-linear-gradient(90deg,rgba(255,255,255,.95) 0 4px,transparent 4px 28px) 0 0/28px 100%,var(--manteiga);border-radius:6px;transform:translateZ(7px);animation:andar 1.4s linear infinite}
 .p3d .fl.v{background:repeating-linear-gradient(180deg,rgba(255,255,255,.95) 0 4px,transparent 4px 28px) 0 0/100% 28px,var(--manteiga);animation-name:andarv}
 .p3d .fl.v.r{animation-direction:reverse}
@@ -194,8 +194,8 @@ section{position:relative}
 .p3d .rt.v{background:repeating-linear-gradient(180deg,var(--violeta) 0 4px,transparent 4px 14px)}
 @keyframes andar{to{background-position:28px 0,0 0}}
 @keyframes andarv{to{background-position:0 28px,0 0}}
-.p3d .parada3d{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--papel);border:4px solid var(--manteiga);box-sizing:border-box;transform-origin:50% 50%;transform:translateZ(9px);transition:transform .4s ease,background-color .4s ease}
-.p3d .parada3d.ativo{background:var(--manteiga);transform:translateZ(9px) scale(1.7)}
+.p3d .parada3d{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--papel);border:4px solid var(--manteiga);box-sizing:border-box;transform-origin:50% 50%;transform:translateZ(var(--sz,9px));transition:transform .4s ease,background-color .4s ease}
+.p3d .parada3d.ativo{background:var(--manteiga);transform:translateZ(var(--sz,9px)) scale(1.4)}
 .p3d .rot{left:0;top:0;transform:translate3d(var(--x),var(--y),var(--z)) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--tilt) * -1)) translate(-50%,-100%);font:600 calc(12.5px * var(--inv))/1 var(--sans);color:var(--lavanda-texto);background:rgba(255,255,255,.92);padding:calc(6px * var(--inv)) calc(10px * var(--inv));border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(58,30,120,.12);opacity:0;transition:opacity .5s ease,background-color .3s ease,color .3s ease}
 .p3d.pronta .rot{opacity:1}
 .p3d .rot.ativo{background:var(--manteiga);color:var(--noite)}
@@ -951,83 +951,239 @@ section{position:relative}
   // Planta em 3D (CSS 3D, sem bibliotecas)
   (function(){
     var caixa3d = document.querySelector('.serv-planta .p3d');
-    var testa = document.createElement('div').style;
-    if (!caixa3d || !('transformStyle' in testa)) return;
+    if (!caixa3d || !('transformStyle' in document.createElement('div').style)) return;
     var cam = caixa3d.querySelector('.p3d-cam');
+
+    // Materiais: [topo, frente, lateral]
+    var M = {
+      branco:['#FFFFFF','#E9E6F5','#DAD6EC'], inox:['#F1F1F7','#D8D7E6','#C5C3D9'], lav:['#D3CFE9','#BBB6DB','#A7A1CF'],
+      violeta:['#6B57B0','#4B2E8F','#3A1E78'], noite:['#3B2C6E','#2A1C57','#1E0F45'], manteiga:['#F8DE86','#F2CF5B','#DDB940'],
+      verde:['#A8D08D','#86B96A','#6EA052'], laranja:['#F7B56E','#E8964A','#D2803A'], vermelho:['#EE8A84','#D9645D','#C04F49'],
+      creme:['#FFF4D6','#F1E2B8','#E2D09F'], papelao:['#E6CB9F','#D0AF7B','#BD9B66'], feijao:['#9A6A4A','#83583B','#6E4930']
+    };
+    var semente = 11;
+    function rnd(){ semente = semente * 16807 % 2147483647; return semente / 2147483647; }
     function el(cls, x, y, w, h, tf){
       var d = document.createElement('div');
       d.className = cls;
       d.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px' + (tf ? ';transform:'+tf : '');
       cam.appendChild(d); return d;
     }
-    function bloco(x, y, w, d, z, h, t, semTopo){
-      if (!semTopo) el(t+' ft', x, y, w, d, 'translateZ('+(z+h)+'px)');
+    function face(x, y, w, h, tf, bg, extra){ var d = el('f', x, y, w, h, tf); d.style.background = bg; if (extra) d.style.cssText += ';' + extra; return d; }
+    function topo(x, y, w, d, z, bg, extra){ return face(x, y, w, d, 'translateZ('+z+'px)', bg, extra); }
+    function frente(x, y, w, z, h, bg, extra){ return face(x, y + .6, w, h, 'translateZ('+z+'px) rotateX(90deg)', bg, extra); }
+    function disco(cx, cy, r, z, bg, extra){ return topo(cx - r, cy - r, r * 2, r * 2, z, bg, 'border-radius:50%' + (extra ? ';' + extra : '')); }
+    // Caixa com as faces que a câmera enxerga (topo, frente e lateral esquerda)
+    function bx(x, y, w, d, z, h, m, semTopo, extra){
+      m = M[m] || m;
+      if (!semTopo) topo(x, y, w, d, z + h, m[0], extra);
+      face(x, y + d, w, h, 'translateZ('+z+'px) rotateX(90deg)', m[1]);
+      face(x, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)', m[2]);
+    }
+    // Caixa completa, para paredes e base
+    function bloco(x, y, w, d, z, h, t){
+      el(t+' ft', x, y, w, d, 'translateZ('+(z+h)+'px)');
       el(t+' fy', x, y, w, h, 'translateZ('+z+'px) rotateX(90deg)');
       el(t+' fy', x, y+d, w, h, 'translateZ('+z+'px) rotateX(90deg)');
       el(t+' fx', x, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)');
       el(t+' fx', x+w, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)');
     }
+    function cil(cx, cy, r, z, h, m, recheio){
+      m = M[m] || m;
+      for (var s = 0; s < h; s += 2) disco(cx, cy, r, z + s, m[2]);
+      disco(cx, cy, r, z + h, m[0]);
+      if (recheio) disco(cx, cy, r * .78, z + h + .4, M[recheio] ? M[recheio][1] : recheio);
+    }
+    function mesa(x, y, w, d, h, m, perna, prateleira){
+      bx(x, y, w, d, h - 3, 3, m);
+      [[x+1,y+1],[x+w-3.5,y+1],[x+1,y+d-3.5],[x+w-3.5,y+d-3.5]].forEach(function(p){ bx(p[0], p[1], 2.5, 2.5, 0, h - 3, perna || 'lav', true); });
+      if (prateleira) bx(x + 2, y + 2, w - 4, d - 4, 6, 1.2, m);
+    }
+    function estante(x, y, w, d, h, n, cores){
+      var deitada = w >= d, vao = (h - 3) / (n - 1);
+      [[x,y],[x+w-2,y],[x,y+d-2],[x+w-2,y+d-2]].forEach(function(p){ bx(p[0], p[1], 2, 2, 0, h, 'inox', true); });
+      for (var i = 0; i < n; i++){
+        var z = 1.5 + i * vao, alt = i < n - 1 ? vao * .62 : 7, L = deitada ? w : d, pos = 3;
+        bx(x, y, w, d, z, 1.2, 'inox');
+        while (pos < L - 8){
+          var tam = 9 + Math.floor(rnd() * 9);
+          if (pos + tam > L - 2) break;
+          if (rnd() > .18){
+            var c = cores[Math.floor(rnd() * cores.length)], ih = alt * (.7 + rnd() * .3);
+            if (deitada) bx(x + pos, y + 2, tam - 1.5, d - 4, z + 1.2, ih, c);
+            else bx(x + 2, y + pos, w - 4, tam - 1.5, z + 1.2, ih, c);
+          }
+          pos += tam;
+        }
+      }
+    }
+    function caixote(x, y, w, d, z, cor){
+      bx(x, y, w, d, z, 9, [M[cor][0], '#8C7DC4', '#6A58A8']);
+      for (var i = 0; i < 5; i++) disco(x + 6 + rnd() * (w - 12), y + 6 + rnd() * (d - 12), 3.5 + rnd() * 2, z + 9.4, M[cor][2]);
+    }
+    function cuba(x, y, w, d, z, cor){ topo(x, y, w, d, z, M[cor][1], 'border-radius:2px;box-shadow:inset 0 0 0 1.5px #C5C3D9,inset 0 2px 3px rgba(30,15,69,.25)'); }
+    function torneira(x, y, z){ bx(x, y, 3, 3, z, 12, 'inox'); bx(x, y, 3, 11, z + 9, 2.5, 'inox'); }
+
     // Base da maquete
     el('sombra', 30, 30, 1140, 580);
     bloco(32, 32, 1136, 576, -18, 17.5, 'b');
-    // Cômodos
+
+    // Cômodos e rótulos
     var salas = [
-      ['camara','Câmara fria',40,40,200,150],['estoque','Estoque',40,190,200,210],['recebimento','Recebimento',40,400,200,200],
-      ['preparo','Pré-preparo',240,40,280,360],['coccao','Cocção',520,40,280,360],['distribuicao','Distribuição',800,40,140,560],
-      ['refeitorio','Refeitório',940,40,220,560],['vestiario','Vestiário',240,400,140,200],['escritorio','Escritório',380,400,140,200],
-      ['higienizacao','Higienização',520,400,280,200]
+      ['camara','Câmara fria',40,40,200,150,'fria'],['estoque','Estoque',40,190,200,210,'cozinha'],['recebimento','Recebimento',40,400,200,200,'cozinha'],
+      ['preparo','Pré-preparo',240,40,280,360,'cozinha'],['coccao','Cocção',520,40,280,360,'cozinha'],['distribuicao','Distribuição',800,40,140,560,'cozinha'],
+      ['refeitorio','Refeitório',940,40,220,560,'salao'],['vestiario','Vestiário',240,400,140,200,''],['escritorio','Escritório',380,400,140,200,''],
+      ['higienizacao','Higienização',520,400,280,200,'cozinha']
     ];
-    var rotulos = [];
+    var salaPorId = {};
     salas.forEach(function(r){
-      var p = el('piso', r[2], r[3], r[4], r[5]);
-      p.setAttribute('data-room', r[0]);
-      var l = el('rot', 0, 0, 'auto', 'auto');
+      salaPorId[r[0]] = r;
+      el('piso ' + r[6], r[2], r[3], r[4], r[5]).setAttribute('data-room', r[0]);
+      var l = el('rot', 0, 0, 0, 0);
       l.style.width = l.style.height = '';
       l.textContent = r[1];
       l.setAttribute('data-room', r[0]);
       l.style.setProperty('--x', (r[2] + r[4]/2) + 'px');
       l.style.setProperty('--y', (r[3] + r[5]/2) + 'px');
-      l.style.setProperty('--z', '60px');
-      rotulos.push(l);
+      l.style.setProperty('--z', '62px');
     });
+
     // Paredes: linhas de centro com vãos de porta
     var T = 8, H = 48;
-    var paredes = [
+    [
       ['h',40,40,1160,[]],['h',600,40,1160,[]],['h',190,40,240,[[110,170]]],['h',400,40,800,[[110,170],[290,340],[430,480]]],
       ['v',40,40,600,[[470,530]]],['v',1160,40,600,[]],['v',240,40,600,[[260,320]]],['v',520,40,600,[[250,320]]],
       ['v',800,40,600,[[190,270],[530,590]]],['v',940,40,600,[[180,280],[530,590]]],['v',380,400,600,[]]
-    ];
-    paredes.forEach(function(w){
+    ].forEach(function(w){
       var c = w[1], a = w[2], fim = w[3], pos = a, trechos = [];
       w[4].forEach(function(g){ trechos.push([pos, g[0]]); pos = g[1]; });
       trechos.push([pos, fim]);
       trechos.forEach(function(s){
         var i = s[0] === a ? s[0] - T/2 : s[0], f = s[1] === fim ? s[1] + T/2 : s[1];
-        if (w[0] === 'h') bloco(i, c - T/2, f - i, T, 0, H, 'w');
-        else bloco(c - T/2, i, T, f - i, 0, H, 'w');
+        // Paredes externas da frente ficam baixas (corte de maquete) para não esconder os cômodos
+        var alt = (w[0] === 'h' && c === 600) || (w[0] === 'v' && c === 40) ? 14 : H;
+        if (w[0] === 'h') bloco(i, c - T/2, f - i, T, 0, alt, 'w');
+        else bloco(c - T/2, i, T, f - i, 0, alt, 'w');
       });
     });
-    // Equipamentos: x, y, largura, profundidade, altura, detalhes no tampo
-    var equip = [
-      [62,62,156,18,40],[62,152,156,18,40],[62,212,22,166,42],[196,212,22,166,42],[112,236,56,40,14],
-      [150,530,66,46,22,[['o',183,553,13]]],
-      [268,66,224,44,26],[268,330,130,44,26],[412,330,80,44,26,[['o',452,352,12]]],[330,160,100,70,26],
-      [562,66,196,80,24,[['o',600,106,16],['o',650,106,16],['o',700,106,16],['r',726,88,22,36]]],
-      [548,330,120,44,26],[696,306,80,68,36],
-      [826,80,40,440,26,[['r',833,100,26,40],['r',833,160,26,40],['r',833,280,26,40],['r',833,340,26,40],['r',833,400,26,40]]],
-      [976,80,60,38,18],[1074,80,60,38,18],[976,170,60,38,18],[1074,170,60,38,18],[976,290,60,38,18],[1074,290,60,38,18],[976,380,60,38,18],[1074,380,60,38,18],
-      [548,540,200,40,26,[['o',590,560,12],['o',650,560,12]]],[690,440,84,64,34],
-      [256,540,108,40,42,[['r',282,540,2,40],['r',309,540,2,40],['r',336,540,2,40]]],
-      [398,510,104,48,20],[441,571,18,18,12]
-    ];
-    equip.forEach(function(e){
-      bloco(e[0], e[1], e[2], e[3], 0, e[4], 'e');
-      (e[5] || []).forEach(function(d){
-        var tf = 'translateZ('+(e[4] + .6)+'px)';
-        if (d[0] === 'o') el('disco', d[1]-d[3], d[2]-d[3], d[3]*2, d[3]*2, tf);
-        else el('det', d[1], d[2], d[3], d[4], tf);
+
+    // Câmara fria: estantes com hortifrúti e laticínios, evaporador e cortina de PVC
+    estante(62, 62, 156, 18, 40, 3, ['verde','laranja','vermelho','creme','branco']);
+    estante(62, 152, 156, 18, 40, 3, ['verde','laranja','vermelho','creme','branco']);
+    bx(105, 44, 70, 9, 32, 10, 'inox');
+    frente(108, 53, 64, 33, 8, 'repeating-linear-gradient(90deg,#A7A1CF 0 1.5px,transparent 1.5px 4px)');
+    frente(110, 189, 60, 0, 44, 'repeating-linear-gradient(90deg,rgba(190,205,235,.6) 0 5px,rgba(255,255,255,.2) 5px 6px)');
+
+    // Estoque seco: estantes com sacarias e caixas, palete com sacos
+    estante(62, 212, 22, 166, 42, 3, ['papelao','creme','manteiga','lav']);
+    estante(196, 212, 22, 166, 42, 3, ['papelao','creme','manteiga','lav']);
+    bx(112, 236, 56, 40, 0, 4, 'papelao');
+    [[114,238],[141,238],[114,257],[141,257]].forEach(function(p){ bx(p[0], p[1], 25, 17, 4, 8, 'creme', false, 'border-radius:4px'); });
+    bx(118, 242, 44, 30, 12, 8, 'creme', false, 'border-radius:4px');
+
+    // Recebimento: balança com caixote, carrinho e caixotes empilhados
+    bx(150, 530, 66, 46, 0, 4, 'inox');
+    bx(206, 532, 5, 5, 4, 30, 'inox', true);
+    bx(196, 531, 22, 6, 34, 11, 'violeta');
+    frente(199, 537, 16, 37, 5, '#F8DE86', 'border-radius:1px');
+    caixote(156, 538, 40, 30, 4, 'verde');
+    bx(60, 418, 46, 30, 3, 2, 'lav');
+    bx(60, 418, 2, 30, 5, 26, 'lav', true);
+    bx(60, 418, 2, 30, 30, 2, 'lav');
+    caixote(64, 421, 38, 24, 5, 'laranja');
+    caixote(56, 556, 40, 30, 0, 'vermelho');
+    caixote(56, 556, 40, 30, 9, 'laranja');
+    caixote(100, 562, 40, 28, 0, 'verde');
+
+    // Pré-preparo: bancadas de inox com tábuas coloridas, pia e lixeira de pedal
+    mesa(268, 66, 224, 44, 26, 'inox', 'inox', true);
+    bx(282, 74, 38, 26, 26, 1.6, 'verde'); [292,302,312].forEach(function(cx){ disco(cx, 87, 3.5, 27.8, M.laranja[1]); });
+    bx(334, 74, 38, 26, 26, 1.6, 'vermelho'); bx(342, 80, 20, 12, 27.6, 3, ['#E8A39A','#C86F66','#B05F57']);
+    cil(400, 88, 10, 26, 6, 'inox', 'verde');
+    caixote(430, 72, 50, 32, 26, 'verde');
+    mesa(330, 160, 100, 70, 26, 'inox', 'inox', true);
+    bx(340, 168, 36, 26, 26, 1.6, 'verde'); disco(352, 181, 5, 27.8, M.verde[0]); disco(364, 184, 4, 27.8, M.laranja[1]);
+    bx(384, 196, 36, 26, 26, 1.6, 'branco'); cil(402, 209, 7, 27.6, 4, 'inox', 'creme');
+    cil(352, 214, 8, 26, 5, 'inox', 'vermelho');
+    mesa(268, 330, 130, 44, 26, 'inox', 'inox', true);
+    bx(280, 338, 34, 26, 26, 1.6, 'manteiga'); caixote(326, 336, 46, 30, 26, 'laranja');
+    bx(412, 330, 80, 44, 0, 26, 'inox');
+    cuba(420, 338, 42, 30, 26.6, 'lav'); torneira(439, 331, 26);
+    frente(416, 374, 72, 4, 18, 'linear-gradient(90deg,transparent 49.5%,#C5C3D9 49.5% 50.5%,transparent 50.5%)');
+    cil(503, 382, 7, 0, 16, 'lav');
+
+    // Cocção: fogão de seis bocas com panelas, chapa, coifa, caldeirão, bancada e forno combinado
+    bx(562, 66, 196, 80, 0, 22, 'inox');
+    [582,612,642,672,702,732].forEach(function(x){ frente(x, 146, 6, 14, 6, '#4B2E8F', 'border-radius:50%'); });
+    [[600,106],[650,106],[700,106]].forEach(function(b){ disco(b[0], b[1], 16, 22.5, '#4B4370'); disco(b[0], b[1], 9, 22.9, '#2A1C57'); });
+    cil(600, 106, 14, 23, 16, 'inox', 'manteiga');
+    cil(700, 106, 13, 23, 12, 'inox', 'laranja');
+    bx(726, 84, 26, 44, 22, 1, 'noite');
+    bx(556, 46, 208, 26, 38, 8, 'inox');
+    cil(592, 200, 18, 0, 26, 'inox', 'creme');
+    mesa(548, 330, 120, 44, 26, 'inox', 'inox', true);
+    cuba(558, 338, 30, 22, 26.6, 'laranja'); cuba(596, 338, 30, 22, 26.6, 'creme'); cuba(634, 338, 26, 22, 26.6, 'verde');
+    mesa(698, 308, 76, 64, 10, 'lav', 'lav');
+    bx(696, 306, 80, 68, 10, 32, 'inox');
+    frente(702, 374, 54, 14, 24, '#2A1C57', 'border-radius:3px;box-shadow:inset 0 0 0 2px #4B2E8F');
+    frente(760, 374, 12, 16, 20, '#3A1E78'); frente(762, 374, 8, 31, 3, '#F2CF5B');
+
+    // Distribuição: balcão térmico com cubas, protetor salivar e bandejas
+    bx(826, 80, 40, 440, 0, 24, 'inox');
+    frente(830, 520, 32, 4, 16, 'repeating-linear-gradient(90deg,#C5C3D9 0 1px,transparent 1px 6px)');
+    [[100,'creme'],[160,'feijao'],[280,'verde'],[340,'laranja'],[400,'vermelho']].forEach(function(c){ cuba(833, c[0], 26, 40, 24.6, c[1]); });
+    [92, 300, 508].forEach(function(y){ bx(845, y, 2, 2, 24, 17, 'inox', true); });
+    topo(830, 90, 32, 420, 41, 'rgba(205,215,240,.38)', 'border:1px solid rgba(255,255,255,.7)');
+    for (var b = 0; b < 4; b++) bx(831, 456, 30, 40, 24 + b * 1.6, 1.4, 'manteiga');
+
+    // Refeitório: mesas com cadeiras, bandejas e pratos
+    [[976,80],[1074,80],[976,170],[1074,170],[976,290],[1074,290],[976,380],[1074,380]].forEach(function(m){
+      var x = m[0], y = m[1];
+      [x + 10, x + 38].forEach(function(cx){
+        bx(cx, y - 13, 12, 10, 0, 9, 'lav'); bx(cx, y - 13, 12, 2, 9, 10, 'violeta');
+        bx(cx, y + 41, 12, 10, 0, 9, 'lav'); bx(cx, y + 49, 12, 2, 9, 10, 'violeta');
+      });
+      mesa(x, y, 60, 38, 15, 'branco', 'lav');
+      [[x + 7, y + 4],[x + 33, y + 21]].forEach(function(p){
+        bx(p[0], p[1], 20, 13, 15, .8, 'manteiga');
+        disco(p[0] + 7, p[1] + 6.5, 4.5, 16.2, '#fff', 'box-shadow:inset 0 0 0 1px #DAD6EC');
+        disco(p[0] + 7, p[1] + 6.5, 2.4, 16.5, M.verde[1]);
+        cil(p[0] + 16, p[1] + 4, 2, 15.8, 4, 'lav');
       });
     });
+
+    // Higienização: pias com torneiras, pilha de pratos, máquina de lavar louça e estante de secagem
+    bx(548, 540, 200, 40, 0, 26, 'inox');
+    cuba(574, 547, 32, 26, 26.6, 'lav'); cuba(634, 547, 32, 26, 26.6, 'lav');
+    torneira(588, 541, 26); torneira(648, 541, 26);
+    cil(720, 560, 9, 26, 8, 'branco');
+    bx(690, 440, 84, 64, 0, 34, 'inox');
+    frente(696, 504, 72, 6, 22, '#D0CEE0', 'border-radius:2px;box-shadow:inset 0 0 0 1px #B9B6CF');
+    frente(712, 504, 40, 25, 2, '#8C7DC4'); frente(700, 504, 8, 30, 2, '#86B96A');
+    estante(560, 428, 90, 24, 34, 3, ['branco','lav','branco']);
+
+    // Vestiário: armários com venezianas e banco
+    for (var a = 0; a < 4; a++){
+      var ax = 256 + a * 27;
+      bx(ax, 540, 26.5, 40, 0, 42, 'lav');
+      frente(ax + 5, 580, 16.5, 30, 6, 'repeating-linear-gradient(180deg,#8C7DC4 0 1px,transparent 1px 2.5px)');
+      frente(ax + 19, 580, 2.5, 16, 7, '#F2CF5B');
+    }
+    mesa(270, 470, 80, 14, 10, 'lav', 'violeta');
+
+    // Escritório: mesa com computador, cadeira, arquivo, Manual de Boas Práticas e vaso de planta
+    mesa(398, 510, 104, 48, 20, 'branco', 'lav');
+    bx(448, 516, 4, 4, 20, 5, 'noite');
+    bx(434, 516, 32, 2, 24, 19, 'noite');
+    frente(436, 518, 28, 26, 15, 'linear-gradient(180deg,#B9B4DA,#E9E7F4)');
+    bx(440, 532, 22, 7, 20, .8, 'lav');
+    bx(406, 522, 16, 20, 20, .6, 'branco');
+    bx(480, 518, 6, 16, 20, 14, 'manteiga'); bx(487, 518, 6, 16, 20, 14, 'violeta');
+    bx(442, 568, 16, 14, 0, 10, 'violeta'); bx(442, 580, 16, 2, 10, 12, 'violeta');
+    bx(394, 414, 30, 22, 0, 30, 'lav');
+    [10, 20].forEach(function(z){ frente(398, 436, 22, z, 1, '#8C7DC4'); });
+    cil(500, 420, 6, 0, 9, 'papelao'); disco(500, 420, 9, 12, M.verde[1]); disco(502, 418, 6, 15, M.verde[0]);
+
     // Caminho do alimento no piso
     var L = 11;
     [[0,500,140,'h'],[140,290,500,'v'],[140,290,660,'h'],[660,230,290,'v'],[660,230,1050,'h']].forEach(function(f){
@@ -1037,14 +1193,43 @@ section{position:relative}
       el(cls, x, y, w, h);
     });
     el('rt v', 1048, 470, 4, 92); el('rt', 640, 558, 412, 4);
-    [['recebimento',140,500],['estoque',140,290],['preparo',380,290],['coccao',660,230],['distribuicao',846,230],['refeitorio',1050,230]].forEach(function(p){
+    [['recebimento',140,500,9],['estoque',140,290,9],['preparo',380,290,9],['coccao',660,230,9],['distribuicao',846,230,27],['refeitorio',1050,230,9]].forEach(function(p){
       var d = el('parada3d', p[1], p[2], 22, 22);
       d.setAttribute('data-room', p[0]);
+      d.style.setProperty('--sz', p[3] + 'px');
     });
 
-    // Câmera: começa como planta baixa e "levanta" ao entrar na tela; gira de leve com a rolagem
+    // Câmera: começa como planta baixa e "levanta" ao entrar na tela.
+    // Depois acompanha a rolagem: desliza e aproxima o cômodo de cada serviço.
     var sec = document.getElementById('servicos');
-    var esc = 1, t = reduz ? 1 : 0, TILT = 50;
+    var itensCam = Array.prototype.slice.call(document.querySelectorAll('.serv-item'));
+    var GERAL = {fx:600, fy:320, z:1};
+    var alvos = itensCam.map(function(it){
+      var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+      it.getAttribute('data-alvo').split(' ').forEach(function(id){
+        var r = salaPorId[id]; if (!r) return;
+        x1 = Math.min(x1, r[2]); y1 = Math.min(y1, r[3]); x2 = Math.max(x2, r[2] + r[4]); y2 = Math.max(y2, r[3] + r[5]);
+      });
+      return {fx:(x1 + x2) / 2 * .8 + 120, fy:(y1 + y2) / 2 * .75 + 80, z:Math.max(1.25, Math.min(2.1, 1290 * .6 / (x2 - x1), 1190 * .58 / (y2 - y1)))};
+    });
+    function mix(a, b, f){ return {fx:a.fx + (b.fx - a.fx) * f, fy:a.fy + (b.fy - a.fy) * f, z:a.z + (b.z - a.z) * f}; }
+    function alvoRolagem(){
+      if (reduz || !alvos.length) return GERAL;
+      var h = window.innerHeight, vc = h / 2, n = itensCam.length;
+      var c = itensCam.map(function(i){ var r = i.getBoundingClientRect(); return r.top + r.height / 2; });
+      if (vc <= c[0]) return mix(alvos[0], GERAL, Math.min(1, (c[0] - vc) / (h * .45)));
+      if (vc >= c[n-1]) return mix(alvos[n-1], GERAL, Math.min(1, (vc - c[n-1]) / (h * .6)));
+      for (var i = 0; i < n - 1; i++){
+        if (vc < c[i+1]){
+          var f = (vc - c[i]) / (c[i+1] - c[i]);
+          var m = mix(alvos[i], alvos[i+1], f * f * f * (f * (f * 6 - 15) + 10));
+          m.z = Math.max(1, m.z - Math.sin(Math.PI * f) * .35);
+          return m;
+        }
+      }
+      return GERAL;
+    }
+    var cur = {fx:600, fy:320, z:1}, esc = 1, t = reduz ? 1 : 0, TILT = 50;
     function giro(){
       if (reduz) return -16;
       var r = sec.getBoundingClientRect(), h = window.innerHeight;
@@ -1055,23 +1240,33 @@ section{position:relative}
       var W = caixa3d.clientWidth, Hh = caixa3d.clientHeight;
       esc = Math.min(W / 1290, Hh / 760) * (W < 600 ? .93 : 1);
       caixa3d.style.perspective = Math.round(W * 4.5) + 'px';
-      caixa3d.style.setProperty('--inv', (1 / esc).toFixed(3));
       desenhar();
     }
     function desenhar(){
       var k = t < 1 ? 1 - Math.pow(1 - t, 3) : 1;
-      var yaw = giro() * k, tilt = TILT * k;
+      var zoom = 1 + (cur.z - 1) * k, fx = 600 + (cur.fx - 600) * k, fy = 320 + (cur.fy - 320) * k;
+      var yaw = giro() * k, tilt = (TILT + (zoom - 1) * 6) * k, s = esc * zoom;
       caixa3d.style.setProperty('--yaw', yaw.toFixed(2) + 'deg');
       caixa3d.style.setProperty('--tilt', tilt.toFixed(2) + 'deg');
-      cam.style.transform = 'scale(' + esc.toFixed(4) + ') rotateX(' + tilt.toFixed(2) + 'deg) rotateZ(' + yaw.toFixed(2) + 'deg) scale3d(1,1,' + Math.max(k, .01).toFixed(3) + ')';
+      caixa3d.style.setProperty('--inv', (1 / s).toFixed(3));
+      cam.style.transform = 'scale(' + s.toFixed(4) + ') rotateX(' + tilt.toFixed(2) + 'deg) rotateZ(' + yaw.toFixed(2) + 'deg) translate3d(' + (600 - fx).toFixed(1) + 'px,' + (320 - fy).toFixed(1) + 'px,0) scale3d(1,1,' + Math.max(k, .01).toFixed(3) + ')';
     }
+    var rodando = false;
+    function quadro(){
+      var alvo = alvoRolagem(), mexe = false;
+      ['fx','fy','z'].forEach(function(p){
+        var dl = alvo[p] - cur[p];
+        if (Math.abs(dl) > (p === 'z' ? .002 : .3)){ cur[p] += dl * .1; mexe = true; } else cur[p] = alvo[p];
+      });
+      desenhar();
+      if (mexe) requestAnimationFrame(quadro); else rodando = false;
+    }
+    function mover(){ if (!rodando){ rodando = true; requestAnimationFrame(quadro); } }
     document.querySelector('.serv-planta').classList.add('tem-3d');
+    cur = alvoRolagem();
     ajustar();
-    window.addEventListener('resize', ajustar);
-    var pedido3d = false;
-    window.addEventListener('scroll', function(){
-      if (!pedido3d){ pedido3d = true; requestAnimationFrame(function(){ pedido3d = false; desenhar(); }); }
-    }, {passive:true});
+    window.addEventListener('resize', function(){ ajustar(); mover(); });
+    window.addEventListener('scroll', mover, {passive:true});
     function levantar(){
       var t0 = null;
       function passo(ts){
