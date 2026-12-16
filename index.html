@@ -173,6 +173,34 @@ section{position:relative}
 }
 @media (max-width:959px){.serv-planta .planta{max-height:26vh}.serv-legenda{display:none}.serv-item{padding:34px 0}}
 
+/* Planta 3D */
+.p3d{display:none;position:relative;width:100%;aspect-ratio:1300/820;margin-bottom:6px;--yaw:0deg;--tilt:0deg;--inv:1}
+.serv-planta.tem-3d .planta{display:none}
+.serv-planta.tem-3d .p3d{display:block}
+.p3d-cam{position:absolute;left:50%;top:50%;width:1200px;height:640px;margin:-320px 0 0 -600px;transform-style:preserve-3d;transform-origin:50% 50%}
+.p3d-cam *{position:absolute;transform-style:preserve-3d;transform-origin:0 0}
+.p3d .sombra{left:30px;top:30px;width:1140px;height:580px;border-radius:24px;box-shadow:0 40px 80px rgba(58,30,120,.28);transform:translateZ(-19px)}
+.p3d .b.ft{background:#E3E0F0}.p3d .b.fx{background:var(--violeta)}.p3d .b.fy{background:var(--violeta-2)}
+.p3d .piso{background:#F6F5FB;box-shadow:inset 0 0 0 1px #E3E0F0;transition:background-color .5s ease}
+.p3d .piso.ativo{background:var(--manteiga-clara)}
+.p3d .w.ft{background:var(--violeta)}.p3d .w.fx{background:#6A58A8}.p3d .w.fy{background:#8C7DC4}
+.p3d .e.ft{background:#fff;box-shadow:inset 0 0 0 1.5px #D6D2EA}.p3d .e.fx{background:#D9D5EC}.p3d .e.fy{background:#E7E4F4}
+.p3d .disco{border-radius:50%;background:#C9C5E2}
+.p3d .det{background:#E3E0F0;border-radius:2px}
+.p3d .fl{background:repeating-linear-gradient(90deg,rgba(255,255,255,.95) 0 4px,transparent 4px 28px) 0 0/28px 100%,var(--manteiga);border-radius:6px;transform:translateZ(7px);animation:andar 1.4s linear infinite}
+.p3d .fl.v{background:repeating-linear-gradient(180deg,rgba(255,255,255,.95) 0 4px,transparent 4px 28px) 0 0/100% 28px,var(--manteiga);animation-name:andarv}
+.p3d .fl.v.r{animation-direction:reverse}
+.p3d .rt{background:repeating-linear-gradient(90deg,var(--violeta) 0 4px,transparent 4px 14px);opacity:.65;transform:translateZ(7px);border-radius:2px}
+.p3d .rt.v{background:repeating-linear-gradient(180deg,var(--violeta) 0 4px,transparent 4px 14px)}
+@keyframes andar{to{background-position:28px 0,0 0}}
+@keyframes andarv{to{background-position:0 28px,0 0}}
+.p3d .parada3d{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--papel);border:4px solid var(--manteiga);box-sizing:border-box;transform-origin:50% 50%;transform:translateZ(9px);transition:transform .4s ease,background-color .4s ease}
+.p3d .parada3d.ativo{background:var(--manteiga);transform:translateZ(9px) scale(1.7)}
+.p3d .rot{left:0;top:0;transform:translate3d(var(--x),var(--y),var(--z)) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--tilt) * -1)) translate(-50%,-100%);font:600 calc(12.5px * var(--inv))/1 var(--sans);color:var(--lavanda-texto);background:rgba(255,255,255,.92);padding:calc(6px * var(--inv)) calc(10px * var(--inv));border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(58,30,120,.12);opacity:0;transition:opacity .5s ease,background-color .3s ease,color .3s ease}
+.p3d.pronta .rot{opacity:1}
+.p3d .rot.ativo{background:var(--manteiga);color:var(--noite)}
+@media (max-width:959px){.p3d{aspect-ratio:auto;height:30vh}.p3d.pronta .rot{opacity:0}.p3d.pronta .rot.ativo{opacity:1}}
+
 /* Checklist */
 .check{background:var(--lavanda-clara)}
 .check-grid{display:grid;gap:36px;margin-top:48px}
@@ -580,6 +608,7 @@ section{position:relative}
             <circle class="parada" data-room="refeitorio" cx="1050" cy="230" r="8"/>
           </g>
         </svg>
+        <div class="p3d" role="img" aria-label="Maquete 3D de uma cozinha profissional com o fluxo dos alimentos do recebimento ao refeitório"><div class="p3d-cam"></div></div>
         <div class="serv-legenda"><span><i></i>Caminho do alimento</span><span><i class="pont"></i>Retorno dos utensílios para a higienização</span></div>
       </div>
 
@@ -919,8 +948,151 @@ section{position:relative}
   // Atraso escalonado da lista de públicos
   document.querySelectorAll('.publicos li').forEach(function(li, i){ li.style.transitionDelay = (i * 70) + 'ms'; });
 
+  // Planta em 3D (CSS 3D, sem bibliotecas)
+  (function(){
+    var caixa3d = document.querySelector('.serv-planta .p3d');
+    var testa = document.createElement('div').style;
+    if (!caixa3d || !('transformStyle' in testa)) return;
+    var cam = caixa3d.querySelector('.p3d-cam');
+    function el(cls, x, y, w, h, tf){
+      var d = document.createElement('div');
+      d.className = cls;
+      d.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px' + (tf ? ';transform:'+tf : '');
+      cam.appendChild(d); return d;
+    }
+    function bloco(x, y, w, d, z, h, t, semTopo){
+      if (!semTopo) el(t+' ft', x, y, w, d, 'translateZ('+(z+h)+'px)');
+      el(t+' fy', x, y, w, h, 'translateZ('+z+'px) rotateX(90deg)');
+      el(t+' fy', x, y+d, w, h, 'translateZ('+z+'px) rotateX(90deg)');
+      el(t+' fx', x, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)');
+      el(t+' fx', x+w, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)');
+    }
+    // Base da maquete
+    el('sombra', 30, 30, 1140, 580);
+    bloco(32, 32, 1136, 576, -18, 17.5, 'b');
+    // Cômodos
+    var salas = [
+      ['camara','Câmara fria',40,40,200,150],['estoque','Estoque',40,190,200,210],['recebimento','Recebimento',40,400,200,200],
+      ['preparo','Pré-preparo',240,40,280,360],['coccao','Cocção',520,40,280,360],['distribuicao','Distribuição',800,40,140,560],
+      ['refeitorio','Refeitório',940,40,220,560],['vestiario','Vestiário',240,400,140,200],['escritorio','Escritório',380,400,140,200],
+      ['higienizacao','Higienização',520,400,280,200]
+    ];
+    var rotulos = [];
+    salas.forEach(function(r){
+      var p = el('piso', r[2], r[3], r[4], r[5]);
+      p.setAttribute('data-room', r[0]);
+      var l = el('rot', 0, 0, 'auto', 'auto');
+      l.style.width = l.style.height = '';
+      l.textContent = r[1];
+      l.setAttribute('data-room', r[0]);
+      l.style.setProperty('--x', (r[2] + r[4]/2) + 'px');
+      l.style.setProperty('--y', (r[3] + r[5]/2) + 'px');
+      l.style.setProperty('--z', '60px');
+      rotulos.push(l);
+    });
+    // Paredes: linhas de centro com vãos de porta
+    var T = 8, H = 48;
+    var paredes = [
+      ['h',40,40,1160,[]],['h',600,40,1160,[]],['h',190,40,240,[[110,170]]],['h',400,40,800,[[110,170],[290,340],[430,480]]],
+      ['v',40,40,600,[[470,530]]],['v',1160,40,600,[]],['v',240,40,600,[[260,320]]],['v',520,40,600,[[250,320]]],
+      ['v',800,40,600,[[190,270],[530,590]]],['v',940,40,600,[[180,280],[530,590]]],['v',380,400,600,[]]
+    ];
+    paredes.forEach(function(w){
+      var c = w[1], a = w[2], fim = w[3], pos = a, trechos = [];
+      w[4].forEach(function(g){ trechos.push([pos, g[0]]); pos = g[1]; });
+      trechos.push([pos, fim]);
+      trechos.forEach(function(s){
+        var i = s[0] === a ? s[0] - T/2 : s[0], f = s[1] === fim ? s[1] + T/2 : s[1];
+        if (w[0] === 'h') bloco(i, c - T/2, f - i, T, 0, H, 'w');
+        else bloco(c - T/2, i, T, f - i, 0, H, 'w');
+      });
+    });
+    // Equipamentos: x, y, largura, profundidade, altura, detalhes no tampo
+    var equip = [
+      [62,62,156,18,40],[62,152,156,18,40],[62,212,22,166,42],[196,212,22,166,42],[112,236,56,40,14],
+      [150,530,66,46,22,[['o',183,553,13]]],
+      [268,66,224,44,26],[268,330,130,44,26],[412,330,80,44,26,[['o',452,352,12]]],[330,160,100,70,26],
+      [562,66,196,80,24,[['o',600,106,16],['o',650,106,16],['o',700,106,16],['r',726,88,22,36]]],
+      [548,330,120,44,26],[696,306,80,68,36],
+      [826,80,40,440,26,[['r',833,100,26,40],['r',833,160,26,40],['r',833,280,26,40],['r',833,340,26,40],['r',833,400,26,40]]],
+      [976,80,60,38,18],[1074,80,60,38,18],[976,170,60,38,18],[1074,170,60,38,18],[976,290,60,38,18],[1074,290,60,38,18],[976,380,60,38,18],[1074,380,60,38,18],
+      [548,540,200,40,26,[['o',590,560,12],['o',650,560,12]]],[690,440,84,64,34],
+      [256,540,108,40,42,[['r',282,540,2,40],['r',309,540,2,40],['r',336,540,2,40]]],
+      [398,510,104,48,20],[441,571,18,18,12]
+    ];
+    equip.forEach(function(e){
+      bloco(e[0], e[1], e[2], e[3], 0, e[4], 'e');
+      (e[5] || []).forEach(function(d){
+        var tf = 'translateZ('+(e[4] + .6)+'px)';
+        if (d[0] === 'o') el('disco', d[1]-d[3], d[2]-d[3], d[3]*2, d[3]*2, tf);
+        else el('det', d[1], d[2], d[3], d[4], tf);
+      });
+    });
+    // Caminho do alimento no piso
+    var L = 11;
+    [[0,500,140,'h'],[140,290,500,'v'],[140,290,660,'h'],[660,230,290,'v'],[660,230,1050,'h']].forEach(function(f){
+      var x, y, w, h, cls = 'fl';
+      if (f[3] === 'h'){ x = Math.min(f[0], f[2]) - L/2; y = f[1] - L/2; w = Math.abs(f[2] - f[0]) + L; h = L; }
+      else { x = f[0] - L/2; y = Math.min(f[1], f[2]) - L/2; w = L; h = Math.abs(f[2] - f[1]) + L; cls += ' v'; if (f[2] < f[1]) cls += ' r'; }
+      el(cls, x, y, w, h);
+    });
+    el('rt v', 1048, 470, 4, 92); el('rt', 640, 558, 412, 4);
+    [['recebimento',140,500],['estoque',140,290],['preparo',380,290],['coccao',660,230],['distribuicao',846,230],['refeitorio',1050,230]].forEach(function(p){
+      var d = el('parada3d', p[1], p[2], 22, 22);
+      d.setAttribute('data-room', p[0]);
+    });
+
+    // Câmera: começa como planta baixa e "levanta" ao entrar na tela; gira de leve com a rolagem
+    var sec = document.getElementById('servicos');
+    var esc = 1, t = reduz ? 1 : 0, TILT = 50;
+    function giro(){
+      if (reduz) return -16;
+      var r = sec.getBoundingClientRect(), h = window.innerHeight;
+      var p = Math.min(1, Math.max(0, (h - r.top) / (r.height + h)));
+      return -24 + p * 16;
+    }
+    function ajustar(){
+      var W = caixa3d.clientWidth, Hh = caixa3d.clientHeight;
+      esc = Math.min(W / 1290, Hh / 760) * (W < 600 ? .93 : 1);
+      caixa3d.style.perspective = Math.round(W * 4.5) + 'px';
+      caixa3d.style.setProperty('--inv', (1 / esc).toFixed(3));
+      desenhar();
+    }
+    function desenhar(){
+      var k = t < 1 ? 1 - Math.pow(1 - t, 3) : 1;
+      var yaw = giro() * k, tilt = TILT * k;
+      caixa3d.style.setProperty('--yaw', yaw.toFixed(2) + 'deg');
+      caixa3d.style.setProperty('--tilt', tilt.toFixed(2) + 'deg');
+      cam.style.transform = 'scale(' + esc.toFixed(4) + ') rotateX(' + tilt.toFixed(2) + 'deg) rotateZ(' + yaw.toFixed(2) + 'deg) scale3d(1,1,' + Math.max(k, .01).toFixed(3) + ')';
+    }
+    document.querySelector('.serv-planta').classList.add('tem-3d');
+    ajustar();
+    window.addEventListener('resize', ajustar);
+    var pedido3d = false;
+    window.addEventListener('scroll', function(){
+      if (!pedido3d){ pedido3d = true; requestAnimationFrame(function(){ pedido3d = false; desenhar(); }); }
+    }, {passive:true});
+    function levantar(){
+      var t0 = null;
+      function passo(ts){
+        if (t0 === null) t0 = ts;
+        t = Math.min(1, (ts - t0) / 1600);
+        desenhar();
+        if (t < 1) requestAnimationFrame(passo); else caixa3d.classList.add('pronta');
+      }
+      requestAnimationFrame(passo);
+    }
+    if (reduz || !('IntersectionObserver' in window)){ t = 1; desenhar(); caixa3d.classList.add('pronta'); }
+    else {
+      var io3 = new IntersectionObserver(function(es){
+        if (es[0].isIntersecting){ io3.disconnect(); setTimeout(levantar, 250); }
+      }, {threshold:.35});
+      io3.observe(caixa3d);
+    }
+  })();
+
   // Serviços acendem os cômodos da planta
-  var planta = document.querySelector('.serv-planta .planta');
+  var planta = document.querySelector('.serv-planta');
   var itens = document.querySelectorAll('.serv-item');
   function ativar(item){
     itens.forEach(function(i){ i.classList.toggle('ativo', i === item); });
