@@ -552,7 +552,8 @@ function montar(THREE, renderer){
       const r = salaPorId[id]; if (!r) return;
       x1 = Math.min(x1, r[2]); y1 = Math.min(y1, r[3]); x2 = Math.max(x2, r[2] + r[4]); y2 = Math.max(y2, r[3] + r[5]);
     });
-    return {fx:(x1 + x2) / 2 * .8 + 120, fy:(y1 + y2) / 2 * .75 + 80, z:Math.max(1.25, Math.min(2.1, 1290 * .6 / (x2 - x1), 1190 * .58 / (y2 - y1)))};
+    // zoom igual para todos os cômodos: a câmera só desliza de um para outro, sem aproximar e afastar
+    return {fx:(x1 + x2) / 2 * .8 + 120, fy:(y1 + y2) / 2 * .75 + 80, z:1.7};
   });
   function mix(a, b, f){ return {fx:a.fx + (b.fx - a.fx) * f, fy:a.fy + (b.fy - a.fy) * f, z:a.z + (b.z - a.z) * f}; }
   function alvoRolagem(){
@@ -565,7 +566,6 @@ function montar(THREE, renderer){
       if (vc < c[i+1]){
         const f = (vc - c[i]) / (c[i+1] - c[i]);
         const m = mix(alvos[i], alvos[i+1], f * f * f * (f * (f * 6 - 15) + 10));
-        m.z = Math.max(1, m.z - Math.sin(Math.PI * f) * .35);
         return m;
       }
     }
