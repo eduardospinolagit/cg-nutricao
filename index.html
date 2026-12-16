@@ -192,6 +192,10 @@ section{position:relative}
 .p3d .fl.v.r{animation-direction:reverse}
 .p3d .rt{background:repeating-linear-gradient(90deg,var(--violeta) 0 4px,transparent 4px 14px);opacity:.65;transform:translateZ(7px);border-radius:2px}
 .p3d .rt.v{background:repeating-linear-gradient(180deg,var(--violeta) 0 4px,transparent 4px 14px)}
+/* Vapor das panelas: só a opacidade anima (mover peças 3D força o navegador a reordenar a cena) */
+.p3d .vapor{left:0;top:0;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,rgba(200,195,228,.75) 52%,rgba(200,195,228,0) 72%);transform:translate3d(var(--x),var(--y),var(--z)) rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--tilt) * -1)) translate(-50%,-50%) scale(var(--s));opacity:0;animation:vapor 2.4s ease-in-out infinite;animation-play-state:paused}
+.p3d.visivel .vapor{animation-play-state:running}
+@keyframes vapor{0%,100%{opacity:0}40%{opacity:1}}
 /* Funcionário andando: recebimento -> estoque e volta */
 .p3d .andante{left:0;top:0;width:0;height:0;transform:translate3d(90px,500px,0);animation:andante 16s linear infinite;animation-play-state:paused}
 .p3d.visivel .andante{animation-play-state:running}
@@ -1198,6 +1202,67 @@ section{position:relative}
     bx(394, 414, 30, 22, 0, 30, 'lav');
     [10, 20].forEach(function(z){ frente(398, 436, 22, z, 1, '#8C7DC4'); });
     cil(500, 420, 6, 0, 9, 'papelao'); disco(500, 420, 9, 12, M.verde[1]); disco(502, 418, 6, 15, M.verde[0]);
+
+    // Detalhes de ambiente: cartazes, quadros, janelas, portas, segurança e boas práticas
+    function parede(x, y, d, z, h, bg, extra){ return face(x - .6, y, h, d, 'translateZ('+z+'px) rotateY(-90deg)', bg, extra); }
+    function cartaz(cab){ return 'linear-gradient(0deg,' + cab + ' 0 22%,transparent 22%),repeating-linear-gradient(0deg,#fff 0 3px,#D3CFE9 3px 4px)'; }
+    var MOLDURA = 'border-radius:1.5px;box-shadow:0 0 0 1px #A7A1CF';
+    var VIDRO = 'linear-gradient(0deg,#D7E5F7,#F1F6FD)';
+    // Pré-preparo: POP e cartaz de lavagem das mãos, pia exclusiva para mãos com sabonete e papel toalha
+    frente(300, 44, 34, 30, 15, cartaz('#4B2E8F'), MOLDURA);
+    frente(420, 44, 22, 30, 15, 'radial-gradient(circle at 50% 60%,#86B96A 0 26%,transparent 27%),linear-gradient(0deg,#F2CF5B 0 22%,#fff 22%)', MOLDURA);
+    bx(246, 334, 16, 20, 0, 24, 'inox');
+    cuba(249, 337, 10, 14, 24.6, 'lav');
+    bx(245, 336, 3, 10, 30, 10, 'branco');
+    bx(245, 349, 3, 4, 31, 6, 'verde');
+    // Ralos no piso
+    [[455,250],[740,250],[640,470],[150,300]].forEach(function(r){ topo(r[0], r[1], 10, 10, .3, 'repeating-linear-gradient(90deg,#A7A1CF 0 1.5px,#E3E0F0 1.5px 3px)', 'border-radius:1px'); });
+    // Câmara fria: display de temperatura e planilha de registro, do lado do estoque
+    frente(174, 194, 16, 28, 9, 'linear-gradient(90deg,#86B96A 0 30%,transparent 30%) 3px 3px/10px 3px no-repeat,#2A1C57', 'border-radius:1.5px');
+    frente(196, 194, 10, 21, 14, cartaz('#86B96A'), MOLDURA);
+    // Recebimento: tapete sanitizante na porta, cartaz do checklist, extintor
+    topo(45, 474, 22, 52, .4, 'repeating-linear-gradient(90deg,#6B57B0 0 2px,#4B2E8F 2px 4px)', 'border-radius:2px');
+    frente(184, 404, 24, 26, 16, cartaz('#F2CF5B'), MOLDURA);
+    function extintor(x, y){ cil(x, y, 4, 0, 15, 'vermelho'); disco(x, y, 2.4, 15.6, '#1E0F45'); bx(x - .8, y - 1, 1.6, 6, 16, 1.6, 'noite'); }
+    extintor(228, 413); extintor(786, 58);
+    frente(780, 44, 12, 26, 12, 'linear-gradient(0deg,#fff 0 25%,#D9645D 25%)', MOLDURA);
+    // Distribuição: quadro do cardápio do dia
+    frente(812, 44, 116, 25, 19, 'linear-gradient(0deg,transparent 0 3px,#F2CF5B 3px 6px,transparent 6px),repeating-linear-gradient(0deg,transparent 0 6px,rgba(255,255,255,.55) 6px 7px),#2A1C57', 'border-radius:2px;box-shadow:0 0 0 2px #8C7DC4');
+    // Refeitório: janelas, relógio, bebedouro, lixeiras de coleta seletiva e vasos de planta
+    frente(954, 44, 86, 22, 20, VIDRO, 'box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #A7A1CF');
+    frente(1060, 44, 86, 22, 20, VIDRO, 'box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #A7A1CF');
+    parede(1156, 110, 110, 22, 20, VIDRO, 'box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #A7A1CF');
+    parede(1156, 360, 110, 22, 20, VIDRO, 'box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #A7A1CF');
+    parede(1156, 290, 14, 28, 14, 'radial-gradient(circle,#4B2E8F 0 1.5px,transparent 2px),#fff', 'border-radius:50%;box-shadow:inset 0 0 0 1.5px #4B2E8F');
+    bx(1134, 470, 16, 14, 0, 22, 'branco');
+    cil(1142, 477, 5, 22, 10, ['#DCEBFA','#BFD8F2','#A9C8EA']);
+    [['#86B96A','#6EA052'],['#F2CF5B','#DDB940'],['#7FA7D9','#6690C4'],['#D9645D','#C04F49']].forEach(function(c, i){
+      bx(1078 + i * 17, 578, 15, 14, 0, 18, [c[0], c[0], c[1]]);
+      topo(1081 + i * 17, 583, 9, 3, 18.4, '#1E0F45', 'border-radius:2px');
+    });
+    function vaso(x, y){ cil(x, y, 6, 0, 10, 'violeta'); disco(x, y, 10, 13, M.verde[2]); disco(x + 2, y - 2, 7.5, 17, M.verde[1]); disco(x - 1, y + 1, 5, 20.5, M.verde[0]); }
+    vaso(956, 58); vaso(1144, 584);
+    // Higienização: cartaz de POP e placa de piso molhado
+    frente(560, 404, 28, 30, 14, cartaz('#7FA7D9'), MOLDURA);
+    face(594, 496, 12, 18, 'rotateX(72deg)', '#F2CF5B', 'box-shadow:inset 0 -4px 0 #1E0F45');
+    face(594, 507, 12, 18, 'rotateX(108deg)', '#F2CF5B', 'box-shadow:inset 0 -4px 0 #1E0F45');
+    // Vestiário: aventais pendurados e porta entreaberta
+    [250, 262, 274].forEach(function(x, i){ frente(x, 404, 10, 18, 20, i === 1 ? '#F2CF5B' : '#4B2E8F', 'border-radius:4px 4px 2px 2px'); });
+    face(290, 400, 50, 44, 'rotateZ(70deg) rotateX(90deg)', 'radial-gradient(circle at 88% 45%,#F2CF5B 0 2px,transparent 2.5px),#8C7DC4', 'box-shadow:inset 0 0 0 2px #6A58A8');
+    // Escritório: quadro branco, certificado, calendário e porta entreaberta
+    frente(440, 404, 50, 22, 18, 'linear-gradient(0deg,transparent 0 30%,#D3CFE9 30% 34%,transparent 34% 50%,#F2CF5B 50% 54%,transparent 54%),#fff', 'box-shadow:0 0 0 2px #A7A1CF');
+    frente(400, 404, 16, 33, 11, '#F8DE86', 'box-shadow:inset 0 0 0 2px #4B2E8F');
+    frente(496, 404, 14, 28, 14, 'linear-gradient(0deg,#D9645D 0 25%,transparent 25%),repeating-linear-gradient(90deg,#fff 0 2.5px,#E3E0F0 2.5px 3px)', MOLDURA);
+    face(430, 400, 50, 44, 'rotateZ(70deg) rotateX(90deg)', 'radial-gradient(circle at 88% 45%,#F2CF5B 0 2px,transparent 2.5px),#8C7DC4', 'box-shadow:inset 0 0 0 2px #6A58A8');
+    // Vapor das panelas: três nuvens em alturas diferentes que acendem em sequência
+    [[600,106,39],[700,106,35],[592,200,26]].forEach(function(v){
+      for (var i = 0; i < 3; i++){
+        var p = el('vapor', 0, 0, 16, 16);
+        p.style.setProperty('--x', (v[0] + (i - 1) * 2) + 'px'); p.style.setProperty('--y', v[1] + 'px');
+        p.style.setProperty('--z', (v[2] + 4 + i * 9) + 'px'); p.style.setProperty('--s', 1 + i * .35);
+        p.style.animationDelay = (i * .8) + 's';
+      }
+    });
 
     // Pessoas: equipe de uniforme branco e touca, chef, nutricionista e clientes no refeitório
     var PELE = ['#F1C7A5','#D9A07A','#B27650','#8A5538'], CABELO = ['#3B2A20','#1E1A1A','#7A4E2D','#C99A5B'];
